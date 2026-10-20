@@ -56,6 +56,37 @@ final class ToastManagerTests: XCTestCase {
     XCTAssertTrue(manager.models.isEmpty)
   }
   
+  func testHandleTapRunsActionAndRemovesToast() {
+    let manager = ToastManager()
+    var tapCount = 0
+    let model = manager.append(ToastValue(message: "Pass added", onTap: { tapCount += 1 }))
+
+    manager.handleTap(on: model)
+
+    XCTAssertEqual(tapCount, 1)
+    XCTAssertTrue(manager.models.isEmpty)
+  }
+
+  func testHandleTapIgnoresToastWithoutAction() {
+    let manager = ToastManager()
+    let model = manager.append(ToastValue(message: "Copied"))
+
+    manager.handleTap(on: model)
+
+    XCTAssertEqual(manager.models.count, 1)
+  }
+
+  func testHandleTapIgnoresRemovedToast() {
+    let manager = ToastManager()
+    var tapCount = 0
+    let model = manager.append(ToastValue(message: "Pass added", onTap: { tapCount += 1 }))
+    manager.remove(model)
+
+    manager.handleTap(on: model)
+
+    XCTAssertEqual(tapCount, 0)
+  }
+
   func testAppendWithTask() async throws {
     let manager = ToastManager()
     

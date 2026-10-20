@@ -41,6 +41,15 @@ internal final class ToastManager: ObservableObject {
     }
   }
 
+  /// Runs the toast's `onTap` action, then dismisses it. Does nothing for toasts without `onTap`
+  /// or toasts that are no longer presented.
+  internal func handleTap(on model: ToastModel) {
+    guard let onTap = model.value.onTap,
+          models.contains(where: { $0 === model }) else { return }
+    remove(model)
+    onTap()
+  }
+
   internal func startRemovalTask(for model: ToastModel) async {
     if let duration = model.value.duration {
       do {

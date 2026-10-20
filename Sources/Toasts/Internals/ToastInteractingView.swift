@@ -25,9 +25,22 @@ internal struct ToastInteractingView: View {
   @MainActor
   private var main: some View {
     ToastView(model: model)
+      .modifier(ToastTapAccessibility(hint: model.onTap == nil ? nil : model.accessibilityHint,
+                                      isTappable: model.onTap != nil,
+                                      action: handleTap))
       .offset(y: yOffset ?? 0)
       .gesture(dragGesture)
+      // The drag starts at distance 0, so a plain `.onTapGesture` would never see the touch.
+      // A simultaneous tap still fails once the finger moves, so swipe-to-dismiss is unaffected.
+      .simultaneousGesture(TapGesture().onEnded { handleTap() })
       .animation(.spring, value: isDragging)
+  }
+
+  private func handleTap() {
+    guard model.onTap != nil else { return }
+    dismissTask?.cancel()
+    dismissTask = nil
+    manager.handleTap(on: model)
   }
 
   @MainActor
@@ -45,6 +58,8 @@ internal struct ToastInteractingView: View {
       }
       .onEnded { value in
         if model.duration == nil { return }
+        // A tap that already dismissed the toast also ends this drag; don't restart its timer.
+        guard manager.models.contains(where: { $0 === model }) else { return }
         let threshold: CGFloat = 48 / 2
         let draggedAmount = manager.position == .top ? -value.translation.height : value.translation.height
         if draggedAmount > threshold {
@@ -59,6 +74,26 @@ internal struct ToastInteractingView: View {
     dismissTask?.cancel()
     dismissTask = Task {
       await manager.startRemovalTask(for: model)
+    }
+  }
+}
+
+/// Exposes a tappable toast to VoiceOver as one button with an optional hint and activation action.
+private struct ToastTapAccessibility: ViewModifier {
+  let hint: String?
+  let isTappable: Bool
+  let action: () -> Void
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if isTappable {
+      content
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(hint ?? "")
+        .accessibilityAction { action() }
+    } else {
+      content
     }
   }
 }

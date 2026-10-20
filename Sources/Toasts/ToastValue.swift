@@ -8,6 +8,10 @@ public struct ToastValue {
   internal var button: ToastButton?
   /// If nil, the toast will persist and not disappear. Used when displaying a loading toast.
   internal var duration: TimeInterval?
+  /// Runs when the toast body is tapped; the toast is dismissed right after.
+  internal var onTap: (@MainActor () -> Void)?
+  /// VoiceOver hint describing what tapping the toast does. Only used when `onTap` is set.
+  internal var accessibilityHint: String?
 
   /// Creates a new toast with the specified content and behavior.
   ///
@@ -16,16 +20,24 @@ public struct ToastValue {
   ///   - message: The text content of the toast.
   ///   - button: An optional action button to display in the toast.
   ///   - duration: How long the toast should be displayed before automatically dismissing, in seconds. Clamped between 0 and 10 seconds. Default is 3.0.
+  ///   - onTap: An optional action for tapping the toast itself. When set, the toast is exposed to
+  ///     VoiceOver as a button and dismisses after the action runs. Prefer either `onTap` or
+  ///     `button`, not both, so a single tap has one meaning.
+  ///   - accessibilityHint: An optional VoiceOver hint for `onTap`, such as "Opens the pass".
   public init(
     icon: (any View)? = nil,
     message: String,
     button: ToastButton? = nil,
-    duration: TimeInterval = 3.0
+    duration: TimeInterval = 3.0,
+    onTap: (@MainActor () -> Void)? = nil,
+    accessibilityHint: String? = nil
   ) {
     self.icon = icon.map { AnyView($0) }
     self.message = message
     self.button = button
     self.duration = min(max(0, duration), 10)
+    self.onTap = onTap
+    self.accessibilityHint = accessibilityHint
   }
   @_disfavoredOverload
   internal init(

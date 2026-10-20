@@ -51,6 +51,21 @@ Button("Show Toast") {
 }
 ```
 
+3. Make the whole toast tappable (optional):
+
+```swift
+presentToast(
+  ToastValue(
+    icon: Image(systemName: "checkmark.circle"),
+    message: "Pass added",
+    onTap: { openPass() },
+    accessibilityHint: "Opens the pass"
+  )
+)
+```
+
+The toast dismisses after `onTap` runs, VoiceOver reads it as a button, and swipe-to-dismiss keeps working.
+
 ## Advanced Usage
 
 ```swift
