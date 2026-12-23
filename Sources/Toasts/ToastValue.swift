@@ -61,22 +61,28 @@ public struct ToastButton {
   /// The color of the button text.
   public var color: Color
 
+  /// VoiceOver hint describing what the button does, such as "Opens the pass".
+  public var accessibilityHint: String?
+
   /// The action to perform when the button is tapped.
   public var action: () -> Void
 
-  /// Creates a new toast button with the specified title, color, and action.
+  /// Creates a new toast button with the specified title, color, hint, and action.
   ///
   /// - Parameters:
   ///   - title: The text to display on the button.
   ///   - color: The color of the button text. Default is `.primary`.
+  ///   - accessibilityHint: An optional VoiceOver hint for the button. The title stays its label.
   ///   - action: The closure to execute when the button is tapped.
   public init(
     title: String,
     color: Color = .primary,
+    accessibilityHint: String? = nil,
     action: @escaping () -> Void
   ) {
     self.title = title
     self.color = color
+    self.accessibilityHint = accessibilityHint
     self.action = action
   }
 }

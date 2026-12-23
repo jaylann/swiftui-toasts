@@ -107,6 +107,12 @@ let toast = ToastValue(
 )
 ```
 
+Pass `accessibilityHint` to `ToastButton` if its title alone doesn't say what happens. VoiceOver reads the hint after the title.
+
+- **Text size**
+
+Toasts follow the Dynamic Type setting. A long message wraps, and at the accessibility sizes the button moves below it.
+
 ## Custom SafeArea Handling
 
 If you need to manually control the safe area insets for toasts (e.g., in a custom view hierarchy or when using multiple tabs), you can use the `addToastSafeAreaObserver` modifier:

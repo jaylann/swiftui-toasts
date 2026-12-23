@@ -130,4 +130,14 @@ final class ToastManagerTests: XCTestCase {
     XCTAssertEqual(manager.models.count, 1)
     XCTAssertEqual(manager.models.first?.message, "Error")
   }
+
+  func testButtonHintIsKeptAndOptional() {
+    let manager = ToastManager()
+    let hinted = ToastButton(title: "Open", accessibilityHint: "Opens the pass", action: {})
+    let model = manager.append(ToastValue(message: "Pass added", button: hinted))
+
+    XCTAssertEqual(model.button?.accessibilityHint, "Opens the pass")
+    XCTAssertEqual(model.button?.title, "Open")
+    XCTAssertNil(ToastButton(title: "Open", action: {}).accessibilityHint)
+  }
 }
