@@ -50,6 +50,17 @@ internal final class ToastManager: ObservableObject {
     onTap()
   }
 
+  /// Runs the button's action. A toast with `onTap` as well is dismissed first, like after a tap on
+  /// its body, so one touch can't run both actions.
+  internal func handleButtonTap(on model: ToastModel) {
+    guard let button = model.value.button else { return }
+    if model.value.onTap != nil {
+      guard models.contains(where: { $0 === model }) else { return }
+      remove(model)
+    }
+    button.action()
+  }
+
   internal func startRemovalTask(for model: ToastModel) async {
     if let duration = model.value.duration {
       do {
