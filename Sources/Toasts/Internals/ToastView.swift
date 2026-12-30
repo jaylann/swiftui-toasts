@@ -28,17 +28,15 @@ internal struct ToastView: View {
       VStack(alignment: .leading, spacing: 0) {
         messageRow(isTrailingEdge: true)
         if let button = model.button {
-          buttonView(button)
-            .padding([.leading, .bottom, .trailing], 14)
+          buttonView(button, margins: EdgeInsets(top: 0, leading: 14, bottom: 14, trailing: 14))
         }
       }
     } else {
       HStack(spacing: 10) {
         messageRow(isTrailingEdge: model.button == nil)
         if let button = model.button {
-          buttonView(button)
+          buttonView(button, margins: EdgeInsets(top: 10, leading: 0, bottom: 10, trailing: 10))
             .fixedSize(horizontal: true, vertical: false)
-            .padding([.top, .bottom, .trailing], 10)
         }
       }
     }
@@ -72,7 +70,8 @@ internal struct ToastView: View {
     }
   }
 
-  private func buttonView(_ button: ToastButton) -> some View {
+  /// The margins belong to the button's tap area, so that it is as high as the toast.
+  private func buttonView(_ button: ToastButton, margins: EdgeInsets) -> some View {
     Button {
       onButtonTap()
     } label: {
@@ -85,6 +84,8 @@ internal struct ToastView: View {
           Capsule()
             .fill(button.color.opacity(isDark ? 0.15 : 0.07))
         }
+        .padding(margins)
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .accessibilityHint(button.accessibilityHint ?? "")
@@ -102,6 +103,11 @@ private struct ToastBackgroundModifier: ViewModifier {
   func body(content: Content) -> some View {
     if #available(iOS 26, *) {
       content
+        // The toast window passes touches on where nothing is drawn, and it can't see glass. Without this
+        // barely visible fill, only the letters, the icon and the button would react.
+        ._background {
+          shape.fill(Color.primary.opacity(0.02))
+        }
         .glassEffect(.regular, in: shape)
     } else {
       content
