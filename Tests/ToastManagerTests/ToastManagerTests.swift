@@ -87,6 +87,40 @@ final class ToastManagerTests: XCTestCase {
     XCTAssertEqual(tapCount, 0)
   }
 
+  func testButtonOfTappableToastRunsOnlyItsActionAndRemovesToast() {
+    let manager = ToastManager()
+    var bodyTaps = 0
+    var buttonTaps = 0
+    let button = ToastButton(title: "Open", action: { buttonTaps += 1 })
+    let model = manager.append(ToastValue(message: "Pass added", button: button, onTap: { bodyTaps += 1 }))
+
+    manager.handleButtonTap(on: model)
+    manager.handleTap(on: model)
+    manager.handleButtonTap(on: model)
+
+    XCTAssertEqual(buttonTaps, 1)
+    XCTAssertEqual(bodyTaps, 0)
+    XCTAssertTrue(manager.models.isEmpty)
+  }
+
+  func testButtonWithoutToastActionKeepsToast() {
+    let manager = ToastManager()
+    var buttonTaps = 0
+    let model = manager.append(ToastValue(message: "Pass deleted", button: ToastButton(title: "Undo", action: { buttonTaps += 1 })))
+
+    manager.handleButtonTap(on: model)
+
+    XCTAssertEqual(buttonTaps, 1)
+    XCTAssertEqual(manager.models.count, 1)
+  }
+
+  func testTouchThatHardlyMovesIsATap() {
+    XCTAssertTrue(ToastTouch.isTap(.zero))
+    XCTAssertTrue(ToastTouch.isTap(CGSize(width: -10, height: 10)))
+    XCTAssertFalse(ToastTouch.isTap(CGSize(width: 0, height: -11)))
+    XCTAssertFalse(ToastTouch.isTap(CGSize(width: 11, height: 0)))
+  }
+
   func testAppendWithTask() async throws {
     let manager = ToastManager()
     

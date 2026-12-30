@@ -20,9 +20,9 @@ public struct ToastValue {
   ///   - message: The text content of the toast.
   ///   - button: An optional action button to display in the toast.
   ///   - duration: How long the toast should be displayed before automatically dismissing, in seconds. Clamped between 0 and 10 seconds. Default is 3.0.
-  ///   - onTap: An optional action for tapping the toast itself. When set, the toast is exposed to
-  ///     VoiceOver as a button and dismisses after the action runs. Prefer either `onTap` or
-  ///     `button`, not both, so a single tap has one meaning.
+  ///   - onTap: An optional action for tapping the toast itself. The toast is dismissed with it.
+  ///     Without a `button`, the toast is exposed to VoiceOver as a button. Together with a `button`,
+  ///     give both the same action, so that a tap that misses the button still does what it says.
   ///   - accessibilityHint: An optional VoiceOver hint for `onTap`, such as "Opens the pass".
   public init(
     icon: (any View)? = nil,

@@ -24,15 +24,15 @@ internal struct ToastInteractingView: View {
 
   @MainActor
   private var main: some View {
-    ToastView(model: model)
+    ToastView(model: model, onButtonTap: { manager.handleButtonTap(on: model) })
+      // With a button, VoiceOver keeps the message and the button as separate elements.
       .modifier(ToastTapAccessibility(hint: model.onTap == nil ? nil : model.accessibilityHint,
-                                      isTappable: model.onTap != nil,
+                                      isTappable: model.onTap != nil && model.button == nil,
                                       action: handleTap))
+      // The gaps around the icon and the text belong to the toast as well.
+      .contentShape(Rectangle())
       .offset(y: yOffset ?? 0)
       .gesture(dragGesture)
-      // The drag starts at distance 0, so a plain `.onTapGesture` would never see the touch.
-      // A simultaneous tap still fails once the finger moves, so swipe-to-dismiss is unaffected.
-      .simultaneousGesture(TapGesture().onEnded { handleTap() })
       .animation(.spring, value: isDragging)
   }
 
@@ -57,8 +57,14 @@ internal struct ToastInteractingView: View {
         }
       }
       .onEnded { value in
+        // The drag starts at distance 0 and claims the touch, so a separate tap gesture never fires on
+        // iOS 27. A touch that hardly moved is the tap.
+        if model.onTap != nil, ToastTouch.isTap(value.translation) {
+          handleTap()
+          return
+        }
         if model.duration == nil { return }
-        // A tap that already dismissed the toast also ends this drag; don't restart its timer.
+        // A button tap may have dismissed the toast already; don't restart its timer.
         guard manager.models.contains(where: { $0 === model }) else { return }
         let threshold: CGFloat = 48 / 2
         let draggedAmount = manager.position == .top ? -value.translation.height : value.translation.height
@@ -75,6 +81,16 @@ internal struct ToastInteractingView: View {
     dismissTask = Task {
       await manager.startRemovalTask(for: model)
     }
+  }
+}
+
+/// Tells a tap from the start of a swipe.
+internal enum ToastTouch {
+  /// How far a finger may move during a tap, in points. Swiping the toast away takes 24.
+  static let tapTolerance: CGFloat = 10
+
+  static func isTap(_ translation: CGSize) -> Bool {
+    abs(translation.width) <= tapTolerance && abs(translation.height) <= tapTolerance
   }
 }
 

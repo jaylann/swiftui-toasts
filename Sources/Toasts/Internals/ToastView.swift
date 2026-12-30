@@ -2,6 +2,7 @@ import SwiftUI
 
 internal struct ToastView: View {
   @ObservedObject var model: ToastModel
+  var onButtonTap: () -> Void = {}
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.sizeCategory) private var sizeCategory
   /// 16 and 19 points at the default text size, like `.callout`.
@@ -73,7 +74,7 @@ internal struct ToastView: View {
 
   private func buttonView(_ button: ToastButton) -> some View {
     Button {
-      button.action()
+      onButtonTap()
     } label: {
       Text(button.title)
         ._foregroundColor(button.color)
